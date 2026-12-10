@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b100f">
+<title>Interactive Lamp Login</title>
+<style>
+:root{--accent:#e7bd52;--glow:rgba(231,189,82,.38)}
+*{box-sizing:border-box}
+html{min-height:100%;background:#0b100f}
+body{margin:0;min-height:100svh;background:#0b100f;color:#f5f5f2;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;transition:background .5s;overflow-x:hidden}
+body.lit{background:radial-gradient(ellipse at 25% 35%,#292517 0,#111512 42%,#090d0c 78%)}
+header{text-align:center;padding:clamp(22px,4vw,38px) 16px 10px}
+header h1{margin:0;color:var(--accent);font:clamp(25px,4vw,38px)/1.2 Georgia,serif;letter-spacing:clamp(1px, .5vw,4px);overflow-wrap:anywhere}
+header p{margin:9px 0 0;color:#8d938e;font-size:10px;letter-spacing:clamp(2px, .8vw,5px)}
+main{width:min(1080px,100%);margin:0 auto;padding:clamp(16px,3vw,30px);min-height:calc(100svh - 140px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,390px);align-items:center;justify-items:center;gap:clamp(24px,5vw,60px)}
+.lamp-area{width:100%;min-width:0;min-height:430px;display:grid;place-items:center;position:relative;transition:filter .5s}
+body.lit .lamp-area{filter:drop-shadow(0 0 22px var(--glow))}
+.lamp{position:relative;width:230px;height:400px;max-width:100%}
+.shade{position:absolute;top:18px;left:37px;width:156px;height:100px;background:linear-gradient(145deg,#202a25,#101613);border-radius:90px 90px 20px 20px;border-bottom:5px solid var(--accent);z-index:3;transition:box-shadow .5s}
+body.lit .shade{box-shadow:0 0 26px var(--glow)}
+.light{position:absolute;top:100px;left:0;width:230px;height:270px;background:linear-gradient(var(--glow),transparent);clip-path:polygon(35% 0,65% 0,100% 100%,0 100%);opacity:0;transition:opacity .6s}
+body.lit .light{opacity:1}
+.stem{position:absolute;top:105px;left:108px;width:10px;height:190px;background:linear-gradient(90deg,#171c19,#59625c,#151916);border-radius:10px;transform:rotate(15deg)}
+.stem:after{content:"";position:absolute;width:10px;height:150px;top:140px;left:20px;background:linear-gradient(90deg,#171c19,#59625c,#151916);border-radius:10px;transform:rotate(-28deg)}
+.base{position:absolute;bottom:0;left:22px;width:185px;height:22px;border-radius:50%;background:linear-gradient(#404a44,#151a17);box-shadow:0 5px 20px #0008}
+.cord{position:absolute;top:96px;left:151px;width:2px;height:126px;background:var(--accent);transform-origin:top;cursor:pointer;z-index:5;animation:swing 3s ease-in-out infinite}
+.cord:after{content:"";position:absolute;bottom:-12px;left:-7px;width:14px;height:14px;border:3px solid var(--accent);border-radius:50%;background:#101311;box-shadow:0 0 10px var(--glow)}
+.cord:focus-visible{outline:2px solid white;outline-offset:8px}
+@keyframes swing{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.hint{position:absolute;bottom:0;color:#858b86;font-size:13px;text-align:center;width:100%}
+.card{width:100%;max-width:390px;min-width:0;padding:clamp(20px,4vw,30px);background:rgba(25,30,29,.95);border:1px solid #303734;border-radius:22px;backdrop-filter:blur(14px);box-shadow:0 20px 60px #0007;opacity:0;visibility:hidden;pointer-events:none;transform:translateX(35px) scale(.97);transition:opacity .45s,transform .45s,visibility .45s,border-color .4s}
+body.form-open .card{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(0) scale(1);border-color:var(--accent)}
+.card small{color:var(--accent);letter-spacing:3px}
+.card h2{font:clamp(30px,4vw,38px)/1.15 Georgia,serif;margin:14px 0 8px}
+.subtitle{color:#929792;font-size:13px;margin:0 0 22px}
+.tabs{display:flex;gap:24px;margin-bottom:18px}
+.tabs button{background:none;border:0;color:#8b918c;padding:7px 0;cursor:pointer;font:inherit}
+.tabs button.active{color:#fff;border-bottom:2px solid var(--accent)}
+label{display:block;font-size:12px;color:#b0b5b1;margin:14px 0 7px}
+input[type=text],input[type=email],input[type=password]{display:block;width:100%;min-width:0;padding:13px;background:#111614;color:#fff;border:1px solid #333b36;border-radius:9px;outline:none;font:inherit}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
+.remember{display:flex;align-items:center;gap:8px;margin:16px 0;color:#aaa;font-size:12px}
+.remember input{accent-color:var(--accent)}
+.main-btn{width:100%;padding:14px;border:0;border-radius:10px;background:var(--accent);color:#17140c;font-weight:700;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.main-btn:hover{transform:translateY(-2px);box-shadow:0 0 22px var(--glow)}
+.or{text-align:center;color:#777;font-size:10px;letter-spacing:2px;margin:18px 0}
+.social{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.social button{min-width:0;padding:10px 4px;background:#111614;border:1px solid #303734;border-radius:8px;color:#eee;cursor:pointer}
+.social button:hover{border-color:var(--accent)}
+footer{text-align:center;padding:18px 14px 25px;color:#69706b;font-size:12px}
+@media(max-width:760px){
+ main{grid-template-columns:minmax(0,1fr);gap:28px;min-height:auto;padding:18px 16px 30px}
+ .lamp-area{min-height:365px}
+ .lamp{transform:scale(.88);transform-origin:center}
+ .hint{bottom:-2px}
+ .card{max-width:440px;transform:translateY(18px) scale(.98)}
+ body.form-open .card{transform:translateY(0) scale(1)}
+}
+@media(max-width:380px){
+ header{padding-top:22px}
+ .lamp-area{min-height:330px}
+ .lamp{transform:scale(.78)}
+ .card{padding:19px;border-radius:17px}
+ .social{gap:6px}
+ .social button{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Salman Ansari</h1>
+  <p>FULL STACK DEVELOPER</p>
+</header>
+<main>
+  <section class="lamp-area" aria-label="Interactive lamp">
+    <div class="lamp">
+      <div class="light"></div><div class="shade"></div><div class="stem"></div><div class="base"></div>
+      <button class="cord" id="cord" type="button" aria-label="Pull lamp cord to change color and toggle login form"></button>
+    </div>
+    <div class="hint" id="hint">Pull the cord to reveal the form</div>
+  </section>
+  <section class="card" aria-hidden="true" id="card">
+    <small>YOUR SPACE</small>
+    <h2 id="title">Welcome</h2>
+    <p class="subtitle" id="subtitle">Log in to continue to your account</p>
+    <div class="tabs">
+      <button type="button" class="active" id="loginTab">Login</button>
+      <button type="button" id="signupTab">Sign Up</button>
+    </div>
+    <form id="authForm">
+      <div id="nameField" hidden>
+        <label for="name">Name</label><input id="name" type="text" placeholder="Your name">
+      </div>
+      <label for="email">Email</label><input id="email" type="email" placeholder="Enter your email" required>
+      <label for="password">Password</label><input id="password" type="password" placeholder="Enter password" minlength="6" required>
+      <div class="remember" id="remember"><input id="rememberCheck" type="checkbox" checked><label for="rememberCheck" style="margin:0">Remember me</label></div>
+      <button class="main-btn" id="submitBtn" type="submit">Log In</button>
+    </form>
+    <div class="or">OR CONTINUE WITH</div>
+    <div class="social">
+      <button type="button" onclick="socialLogin('Google')">Google</button>
+      <button type="button" onclick="socialLogin('GitHub')">GitHub</button>
+      <button type="button" onclick="socialLogin('Apple')">Apple</button>
+    </div>
+  </section>
+</main>
+<footer>Designed &amp; Developed with ♥ by Salman Ansari</footer>
+<script>
+const body=document.body, cord=document.getElementById('cord'), card=document.getElementById('card');
+let step=-1,formOpen=false;
+const colors=[
+ {accent:'#e7bd52',glow:'rgba(231,189,82,.38)'},
+ {accent:'#27d5d5',glow:'rgba(39,213,213,.38)'},
+ {accent:'#c78bdf',glow:'rgba(199,139,223,.38)'},
+ {accent:'#f14a91',glow:'rgba(241,74,145,.38)'},
+ {accent:'#8d9cff',glow:'rgba(141,156,255,.38)'}
+];
+function pullCord(){
+ step=(step+1)%colors.length;
+ const c=colors[step];
+ document.documentElement.style.setProperty('--accent',c.accent);
+ document.documentElement.style.setProperty('--glow',c.glow);
+ formOpen=!formOpen;
+ body.classList.toggle('lit',formOpen);
+ body.classList.toggle('form-open',formOpen);
+ card.setAttribute('aria-hidden',String(!formOpen));
+ document.getElementById('hint').textContent=formOpen?'Pull again to hide the form':'Pull again to reveal the form';
+ cord.animate([{transform:'scaleY(1)'},{transform:'scaleY(1.22)'},{transform:'scaleY(1)'}],{duration:300,easing:'ease-out'});
+}
+cord.addEventListener('click',pullCord);
+const loginTab=document.getElementById('loginTab'),signupTab=document.getElementById('signupTab');
+function setMode(mode){
+ const signup=mode==='signup';
+ loginTab.classList.toggle('active',!signup);signupTab.classList.toggle('active',signup);
+ document.getElementById('title').textContent=signup?'Create Account':'Welcome';
+ document.getElementById('subtitle').textContent=signup?'Create an account to get started':'Log in to continue to your account';
+ document.getElementById('nameField').hidden=!signup;
+ document.getElementById('name').required=signup;
+ document.getElementById('remember').style.display=signup?'none':'flex';
+ document.getElementById('submitBtn').textContent=signup?'Create Account':'Log In';
+}
+loginTab.addEventListener('click',()=>setMode('login'));
+signupTab.addEventListener('click',()=>setMode('signup'));
+document.getElementById('authForm').addEventListener('submit',e=>{
+ e.preventDefault();alert('Demo interface only. Connect a secure backend for authentication.');
+});
+function socialLogin(provider){alert(provider+' authentication requires OAuth integration.');}
+</script>
+</body>
+</html>
